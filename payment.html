@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Payment</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      background: white;
+      max-width: 700px;
+      margin: auto;
+      padding: 25px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .items-list div {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #ccc;
+    }
+    .total {
+      font-weight: bold;
+      text-align: right;
+      margin-top: 10px;
+      font-size: 18px;
+      color: green;
+    }
+    form input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      padding: 12px 15px;
+      border: none;
+      border-radius: 5px;
+      background: #28a745;
+      color: white;
+      cursor: pointer;
+      font-size: 16px;
+      width: 100%;
+    }
+    .btns {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+    .btns button {
+      width: 48%;
+    }
+    .back {
+      background: #007bff;
+    }
+    .clear {
+      background: #dc3545;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Confirm & Pay</h2>
+    <div class="items-list" id="itemSummary">Loading items...</div>
+    <div class="total" id="totalDisplay"></div>
+
+    <form id="paymentForm">
+      <input type="text" placeholder="Card Number" required />
+      <input type="text" placeholder="Cardholder Name" required />
+      <input type="text" placeholder="Expiry Date (MM/YY)" required />
+      <input type="text" placeholder="CVV" required />
+      <input type="email" placeholder="Email Address" required />
+      <input type="text" placeholder="City" required />
+      <input type="text" placeholder="State" required />
+      <input type="text" placeholder="Country" required />
+      <button type="submit">Pay Now</button>
+    </form>
+
+    <div class="btns">
+      <button class="back" onclick="history.back()">Back</button>
+      <button class="clear" onclick="clearStorage()">Clear</button>
+    </div>
+  </div>
+
+  <script>
+    const itemSummary = document.getElementById("itemSummary");
+    const totalDisplay = document.getElementById("totalDisplay");
+
+    const buyNowItem = JSON.parse(localStorage.getItem("buyNowItem"));
+    const cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    async function loadCartItems() {
+      let total = 0;
+      itemSummary.innerHTML = "";
+
+      // Check if the user bought an item directly (Buy Now)
+      if (buyNowItem) {
+        // Display only the buy-now item
+        itemSummary.innerHTML = `
+          <div><strong>${buyNowItem.title}</strong> <span>₹${buyNowItem.price}</span></div>
+        `;
+        total = buyNowItem.price;
+
+        // Once a user buys, clear the buyNowItem from storage
+        localStorage.removeItem("buyNowItem");
+      } else if (cart.length > 0) {
+        // Display cart items if no buy-now item
+        const productDetails = await Promise.all(
+          cart.map(item =>
+            fetch(`https://fakestoreapi.com/products/${item.id}`)
+              .then(res => res.json())
+              .then(product => ({
+                title: product.title,
+                price: Math.round(product.price * 85),
+                quantity: item.quantity
+              }))
+          )
+        );
+
+        productDetails.forEach((item, i) => {
+          const subtotal = item.price * item.quantity;
+          total += subtotal;
+          itemSummary.innerHTML += `
+            <div>
+              ${i + 1}. ${item.title} × ${item.quantity}
+              <span>₹${subtotal}</span>
+            </div>
+          `;
+        });
+      } else {
+        // If no items are selected for payment
+        itemSummary.innerHTML = "<div>No item selected for payment.</div>";
+        totalDisplay.textContent = "";
+        return;
+      }
+
+      // Display the total
+      totalDisplay.textContent = `Total: ₹${total.toFixed(2)}`;
+    }
+
+    function clearStorage() {
+      // Clear localStorage for all data (both cart and buyNowItem)
+      localStorage.removeItem("buyNowItem");
+      localStorage.removeItem("cart");
+      location.reload(); // Reload the page to reflect changes
+    }
+
+    document.getElementById("paymentForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      alert("Payment successful!");
+      
+      // After payment, clear cart and any buyNowItem
+      clearStorage();
+      window.location.href = "index.html"; // Redirect to home page or another page after payment
+    });
+
+    loadCartItems();
+  </script>
+</body>
+</html>

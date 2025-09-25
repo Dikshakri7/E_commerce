@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Register</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    form {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 400px;
+    }
+    input {
+      display: block;
+      width: 100%;
+      margin-bottom: 15px;
+      padding: 10px;
+      font-size: 16px;
+    }
+    button {
+      background: green;
+      color: white;
+      padding: 10px;
+      font-size: 16px;
+      width: 100%;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    a {
+      display: block;
+      text-align: center;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <form onsubmit="registerUser(event)">
+    <h2>Register</h2>
+    <input type="text" id="username" placeholder="Username" required />
+    <input type="email" id="email" placeholder="Email" required />
+    <input type="password" id="password" placeholder="Password" required />
+    <input type="tel" id="phone" placeholder="Phone Number" required />
+    <input type="text" id="city" placeholder="City" required />
+    <input type="text" id="country" placeholder="Country" required />
+    <button type="submit">Sign Up</button>
+    <a href="login.html">Already have an account? Login</a>
+  </form>
+
+  <script>
+    function registerUser(event) {
+      event.preventDefault();
+
+      const user = {
+        username: document.getElementById('username').value,
+        email: document.getElementById('email').value,
+        password: document.getElementById('password').value,
+        phone: document.getElementById('phone').value,
+        city: document.getElementById('city').value,
+        country: document.getElementById('country').value
+      };
+
+      // Save to localStorage
+      let users = JSON.parse(localStorage.getItem('users') || '[]');
+
+      // Prevent duplicate email
+      if (users.find(u => u.email === user.email)) {
+        alert("Email already registered.");
+        return;
+      }
+
+      users.push(user);
+      localStorage.setItem('users', JSON.stringify(users));
+      alert("Registration successful! Redirecting to login...");
+      window.location.href = "login.html";
+    }
+  </script>
+
+</body>
+</html>

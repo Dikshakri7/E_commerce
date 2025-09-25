@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Your Profile</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f4f4f4;
+    }
+    header {
+      background: #333;
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header a {
+      color: white;
+      margin-left: 20px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    button.logout {
+      background: red;
+      color: white;
+      border: none;
+      padding: 7px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .container {
+      padding: 20px;
+      max-width: 800px;
+      margin: auto;
+    }
+
+    .userinfo, .activity {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 0 8px rgba(0,0,0,0.1);
+    }
+
+    .userinfo input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    .userinfo label {
+      font-weight: bold;
+    }
+
+    .userinfo .buttons {
+      text-align: right;
+    }
+
+    .userinfo button {
+      padding: 8px 15px;
+      border: none;
+      border-radius: 5px;
+      margin-left: 10px;
+      cursor: pointer;
+    }
+
+    .userinfo .edit {
+      background-color: #007bff;
+      color: white;
+    }
+
+    .userinfo .save {
+      background-color: #28a745;
+      color: white;
+    }
+
+    .activity h3 {
+      margin-top: 0;
+    }
+
+    .activity ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .activity li {
+      padding: 8px 0;
+      border-bottom: 1px solid #eee;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <strong>🛍 Shop</strong>
+      <a href="index.html">Home</a>
+      <a href="cart.html">Cart</a>
+      <a href="about.html">About</a>
+      <a href="you.html">You</a>
+    </div>
+    <button class="logout" onclick="logout()">Logout</button>
+  </header>
+
+  <div class="container">
+    <div class="userinfo">
+      <h2>Your Info</h2>
+      <label>Username</label>
+      <input type="text" id="username" disabled />
+
+      <label>Email</label>
+      <input type="email" id="email" disabled />
+
+      <label>City</label>
+      <input type="text" id="city" disabled />
+
+      <div class="buttons">
+        <button class="edit" onclick="enableEdit()">Edit</button>
+        <button class="save" onclick="saveInfo()">Save</button>
+      </div>
+    </div>
+
+    <div class="activity">
+      <h3>🕒 Recent Activity</h3>
+      <ul id="activityList">
+        <li>Loading...</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser"));
+    if (!loggedInUser) {
+      alert("Please login first.");
+      window.location.href = "login.html";
+    }
+  
+    // Load user info (or create empty if missing)
+    const savedUserInfo = JSON.parse(localStorage.getItem("userInfo")) || {
+      username: loggedInUser.username || "",
+      email: loggedInUser.email || "",
+      city: ""
+    };
+  
+    document.getElementById("username").value = savedUserInfo.username;
+    document.getElementById("email").value = savedUserInfo.email;
+    document.getElementById("city").value = savedUserInfo.city;
+  
+    function enableEdit() {
+      document.getElementById("username").disabled = false;
+      document.getElementById("email").disabled = false;
+      document.getElementById("city").disabled = false;
+    }
+  
+    function saveInfo() {
+      const updatedInfo = {
+        username: document.getElementById("username").value,
+        email: document.getElementById("email").value,
+        city: document.getElementById("city").value,
+      };
+  
+      localStorage.setItem("userInfo", JSON.stringify(updatedInfo));
+  
+      document.getElementById("username").disabled = true;
+      document.getElementById("email").disabled = true;
+      document.getElementById("city").disabled = true;
+  
+      alert("Info saved!");
+    }
+  
+    // Load recent activity
+    let activityLog = JSON.parse(localStorage.getItem("activityLog") || "[]");
+    const activityList = document.getElementById("activityList");
+    activityList.innerHTML = "";
+  
+    if (activityLog.length === 0) {
+      activityList.innerHTML = "<li>No activity found.</li>";
+    } else {
+      activityLog.forEach((item, index) => {
+        const li = document.createElement("li");
+  
+        const link = document.createElement("a");
+        link.href = `product.html?id=${item.id}`;
+        link.textContent = `Viewed: ${item.title}`;
+        link.style.textDecoration = "none";
+        link.style.color = "#007bff";
+  
+        const removeBtn = document.createElement("span");
+        removeBtn.textContent = " ❌";
+        removeBtn.style.color = "red";
+        removeBtn.style.cursor = "pointer";
+        removeBtn.style.marginLeft = "10px";
+  
+        removeBtn.onclick = function () {
+          if (confirm("Remove this activity?")) {
+            activityLog.splice(index, 1);
+            localStorage.setItem("activityLog", JSON.stringify(activityLog));
+            location.reload();
+          }
+        };
+  
+        li.appendChild(link);
+        li.appendChild(removeBtn);
+        activityList.appendChild(li);
+      });
+    }
+  
+    function logout() {
+      localStorage.clear();
+      alert("Logged out!");
+      window.location.href = "login.html";
+    }
+  </script>
+  
+
+</body>
+</html>
